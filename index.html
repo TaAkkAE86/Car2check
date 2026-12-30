@@ -54,8 +54,24 @@
     body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
+    .app-shell { min-height: 100vh; }
     .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 14px 14px 104px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 2px 0 16px; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 6; display: flex; flex-direction: column; gap: 24px; width: min(300px, calc(100vw - 48px)); padding: 22px 16px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); box-shadow: var(--shadow); transform: translateX(-105%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
+    .sidebar.open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+    .sidebar-brand { padding: 2px 4px; }
+    .sidebar-nav { display: grid; gap: 5px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 11px; min-height: 46px; padding: 10px 12px; border-radius: 12px; color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .sidebar-nav a:hover, .sidebar-nav a:focus-visible, .sidebar-nav a[aria-current="page"] { color: var(--brand-strong); background: var(--brand-soft); outline: none; }
+    .sidebar-nav a span { width: 23px; text-align: center; font-size: 17px; }
+    .sidebar-footer { margin-top: auto; }
+    .sidebar-footer .icon-button { width: 100%; text-align: left; }
+    .sidebar-close { min-height: 42px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: var(--surface); font-size: 13px; font-weight: 700; }
+    .sidebar-backdrop { position: fixed; inset: 0; z-index: 5; border: 0; background: rgba(14, 24, 18, .42); }
+    .sidebar-backdrop[hidden] { display: none; }
+    .topbar { display: flex; align-items: center; gap: 11px; margin: 2px 0 16px; }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .menu-toggle { min-width: 46px; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); background: var(--surface); font-size: 20px; }
+    .workspace, #carInfo, #report, #history { scroll-margin-top: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 15px; color: #fff; background: #126b4b; font-size: 23px; }
     .brand h1 { margin: 0; font-size: clamp(18px, 4vw, 25px); line-height: 1.2; }
@@ -140,6 +156,12 @@
     .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 4; width: max-content; max-width: calc(100% - 30px); padding: 11px 15px; border-radius: 12px; color: white; background: #183c2b; box-shadow: var(--shadow); font-size: 13px; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .footnote { margin: 14px 3px 0; color: var(--muted); font-size: 11px; text-align: center; }
+    @media (min-width: 900px) {
+      .app-shell { display: flex; }
+      .sidebar { position: sticky; top: 0; flex: 0 0 264px; width: 264px; height: 100vh; transform: none; visibility: visible; box-shadow: none; }
+      .sidebar-close, .sidebar-backdrop, .topbar { display: none; }
+      .wrap { flex: 1; min-width: 0; padding: 24px 28px 60px; }
+    }
     @media (min-width: 720px) {
       .wrap { padding: 24px 24px 60px; }
       .filters { padding: 20px; }
@@ -162,16 +184,31 @@
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="topbar">
-      <div class="brand">
+  <div class="app-shell">
+    <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="ปิดเมนู" hidden></button>
+    <aside id="appSidebar" class="sidebar" aria-label="เมนูหลัก">
+      <div class="brand sidebar-brand">
         <div class="brand-mark" aria-hidden="true">✓</div>
-        <div><h1>เช็กก่อนซื้อ</h1><p>เช็กลิสต์ตรวจรถมือสอง · ดูให้ครบ คุยราคาได้มั่นใจ</p></div>
+        <div><h1>เช็กก่อนซื้อ</h1><p>ตรวจรถมือสองอย่างมั่นใจ</p></div>
       </div>
-      <button id="themeToggle" class="icon-button" type="button" aria-label="สลับโหมดสี" title="สลับโหมดสี">🌙</button>
+      <nav class="sidebar-nav" aria-label="ส่วนต่าง ๆ">
+        <a href="#carInfo" aria-current="page"><span aria-hidden="true">🚘</span>ข้อมูลรถและตัวกรอง</a>
+        <a href="#inspection"><span aria-hidden="true">✓</span>รายการตรวจรถ</a>
+        <a href="#report"><span aria-hidden="true">🧾</span>สรุปผลต่อรอง</a>
+        <a href="#history"><span aria-hidden="true">🗂️</span>ประวัติรถ</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="icon-button" type="button" aria-label="สลับโหมดสี" title="สลับโหมดสี">🌙　โหมดสี</button>
+      </div>
+      <button id="sidebarClose" class="sidebar-close" type="button" aria-label="ปิดเมนู">ปิดเมนู</button>
+    </aside>
+    <main class="wrap">
+    <header class="topbar">
+      <button id="sidebarToggle" class="menu-toggle" type="button" aria-label="เปิดเมนู" aria-controls="appSidebar" aria-expanded="false">☰</button>
+      <h1>เช็กก่อนซื้อ</h1>
     </header>
 
-    <section class="panel filters" aria-labelledby="carInfoTitle">
+    <section id="carInfo" class="panel filters" aria-labelledby="carInfoTitle">
       <div class="section-heading">
         <h2 id="carInfoTitle">🚘 ข้อมูลรถและตัวกรอง</h2>
         <p class="hint">บันทึกอัตโนมัติ</p>
@@ -188,14 +225,16 @@
       </div>
     </section>
 
+    <section id="inspection" class="workspace" aria-label="รายการตรวจรถ">
     <section class="panel progress-panel" aria-live="polite">
       <div class="progress-line"><strong>ความคืบหน้าการตรวจ</strong><span id="progressText">0 จาก 0 รายการ · 0%</span></div>
       <div class="track" role="progressbar" aria-label="ความคืบหน้าการตรวจ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progressBar"></i></div>
     </section>
 
     <section id="checklist" class="checklist-grid" aria-label="รายการตรวจรถ"></section>
+    </section>
 
-    <section class="panel report" aria-labelledby="reportTitle">
+    <section id="report" class="panel report" aria-labelledby="reportTitle">
       <div class="section-heading"><h2 id="reportTitle">🧾 สรุปผลเพื่อช่วยต่อรอง</h2><span class="hint" id="repairCount">พบจุดสังเกต 0 รายการ</span></div>
       <div class="report-box" id="reportBox"></div>
       <div class="actions">
@@ -205,12 +244,13 @@
       </div>
     </section>
 
-    <section class="panel saved">
+    <section id="history" class="panel saved">
       <div class="section-heading"><h2>🗂️ ประวัติรถที่บันทึกไว้</h2><span class="hint" id="historyCount">0 คัน</span></div>
       <div id="historyList" class="history-list"></div>
     </section>
     <p class="footnote">ผลตรวจนี้เป็นข้อมูลเบื้องต้น ควรให้ช่างผู้เชี่ยวชาญตรวจยืนยันก่อนซื้อหรือวางมัดจำ</p>
-  </main>
+    </main>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>
     (() => {
@@ -286,6 +326,9 @@
       ];
       const data = loadData();
       const checklistEl = document.getElementById("checklist");
+      const sidebar = document.getElementById("appSidebar");
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
       let toastTimer;
       let saveTimer;
 
@@ -441,6 +484,35 @@
         data.theme = data.theme === "dark" ? "light" : "dark";
         setFormValues(); persist();
       });
+      function closeSidebar() {
+        sidebar.classList.remove("open");
+        sidebarBackdrop.hidden = true;
+        sidebarToggle.setAttribute("aria-expanded", "false");
+        sidebarToggle.setAttribute("aria-label", "เปิดเมนู");
+        if (window.matchMedia("(max-width: 899px)").matches) sidebarToggle.focus();
+      }
+      sidebarToggle.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+        sidebarBackdrop.hidden = !isOpen;
+        sidebarToggle.setAttribute("aria-expanded", String(isOpen));
+        sidebarToggle.setAttribute("aria-label", isOpen ? "ปิดเมนู" : "เปิดเมนู");
+        if (isOpen) sidebar.querySelector(".sidebar-nav a").focus();
+      });
+      sidebarBackdrop.addEventListener("click", closeSidebar);
+      document.getElementById("sidebarClose").addEventListener("click", closeSidebar);
+      sidebar.querySelector(".sidebar-nav").addEventListener("click", event => {
+        const link = event.target.closest("a");
+        if (!link) return;
+        sidebar.querySelectorAll(".sidebar-nav a").forEach(item => item.removeAttribute("aria-current"));
+        link.setAttribute("aria-current", "page");
+        closeSidebar();
+        if (window.matchMedia("(max-width: 899px)").matches) requestAnimationFrame(() => sidebarToggle.focus());
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && sidebar.classList.contains("open")) {
+          closeSidebar();
+        }
+      });
       document.getElementById("copyReport").addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(reportText());
@@ -482,3 +554,4 @@
   </script>
 </body>
 </html>
+
