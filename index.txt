@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="เช็กลิสต์ตรวจรถมือสองก่อนซื้อ พร้อมบันทึกผลและสรุปค่าซ่อมต่อรองราคา">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ตรวจรถมือสอง">
+  <title>เช็กก่อนซื้อ — ตรวจรถมือสอง</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E🚙%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f4;
+      --surface: #fff;
+      --surface-soft: #eef3ef;
+      --text: #17231d;
+      --muted: #64736a;
+      --line: #dce5de;
+      --brand: #126b4b;
+      --brand-strong: #0c5339;
+      --brand-soft: #e2f2e9;
+      --warn: #9c5a00;
+      --warn-soft: #fff2d6;
+      --bad: #a23027;
+      --bad-soft: #ffebe8;
+      --gray: #65717a;
+      --gray-soft: #edf0f2;
+      --shadow: 0 8px 26px rgba(20, 45, 31, .06);
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111915;
+      --surface: #1b2620;
+      --surface-soft: #25322a;
+      --text: #eff7f1;
+      --muted: #aab9ae;
+      --line: #34443a;
+      --brand: #74d6a6;
+      --brand-strong: #9ae5bd;
+      --brand-soft: #203d2d;
+      --warn: #ffc96e;
+      --warn-soft: #45351c;
+      --bad: #ff9287;
+      --bad-soft: #442622;
+      --gray: #b7c1c6;
+      --gray-soft: #2b353a;
+      --shadow: 0 8px 26px rgba(0, 0, 0, .18);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 14px 14px 104px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 2px 0 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 15px; color: #fff; background: #126b4b; font-size: 23px; }
+    .brand h1 { margin: 0; font-size: clamp(18px, 4vw, 25px); line-height: 1.2; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .icon-button, .btn { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 12px; min-height: 46px; padding: 10px 14px; font-weight: 700; }
+    .icon-button { min-width: 48px; font-size: 19px; }
+    .btn.primary { color: #fff; background: #126b4b; border-color: #126b4b; }
+    [data-theme="dark"] .btn.primary { color: #10251a; background: #74d6a6; border-color: #74d6a6; }
+    .btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 32%, var(--line)); }
+    .btn.small { min-height: 40px; padding: 8px 11px; font-size: 13px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 19px; box-shadow: var(--shadow); }
+    .filters { padding: 16px; margin-bottom: 14px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-size: 17px; }
+    .hint { margin: 0; color: var(--muted); font-size: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label, .group-label { display: block; margin: 0 0 5px; font-size: 12px; font-weight: 750; color: var(--muted); }
+    .field input, .field select, .field textarea { display: block; width: 100%; min-height: 46px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 11px; color: var(--text); background: var(--surface); outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+    .money-wrap { position: relative; }
+    .money-wrap input { padding-right: 47px; }
+    .unit { position: absolute; right: 12px; top: 11px; color: var(--muted); font-size: 13px; pointer-events: none; }
+    .filters select { appearance: none; padding-right: 31px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 16px) 20px, calc(100% - 11px) 20px; background-size: 5px 5px; background-repeat: no-repeat; }
+    .progress-panel { padding: 15px 16px; margin-bottom: 14px; }
+    .progress-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .progress-line strong { font-size: 14px; }
+    .progress-line span { color: var(--muted); font-size: 12px; }
+    .track { height: 9px; margin-top: 9px; border-radius: 99px; overflow: hidden; background: var(--surface-soft); }
+    .track i { display: block; width: 0; height: 100%; border-radius: inherit; background: #24a36d; transition: width .2s ease; }
+    .checklist-grid { display: grid; gap: 12px; align-items: start; }
+    details.category { overflow: hidden; }
+    details.category[open] { padding-bottom: 8px; }
+    details.category summary { display: flex; align-items: center; gap: 10px; min-height: 61px; padding: 12px 14px; list-style: none; cursor: pointer; }
+    details.category summary::-webkit-details-marker { display: none; }
+    details.category summary::after { content: "⌄"; margin-left: auto; color: var(--muted); font-size: 19px; transition: transform .18s ease; }
+    details.category[open] summary::after { transform: rotate(180deg); }
+    .cat-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; background: var(--surface-soft); font-size: 18px; flex: 0 0 37px; }
+    .cat-title { min-width: 0; }
+    .cat-title strong { display: block; font-size: 14px; }
+    .cat-meta { display: block; color: var(--muted); font-size: 11px; }
+    .cat-count { margin-left: auto; white-space: nowrap; color: var(--muted); font-size: 11px; padding-right: 3px; }
+    .item-list { padding: 0 12px; }
+    .item { border-top: 1px solid var(--line); padding: 12px 2px; }
+    .item-top { display: flex; align-items: flex-start; gap: 9px; }
+    .item-title { flex: 1; padding-top: 6px; font-size: 13px; font-weight: 650; }
+    .status-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .status-btn { min-height: 38px; min-width: 43px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: var(--surface); font-size: 11px; font-weight: 750; }
+    .status-btn[data-status="ok"].active { border-color: #258153; color: #17613c; background: #e4f5ea; }
+    .status-btn[data-status="repair"].active { border-color: #d38b1c; color: #875000; background: #fff1d2; }
+    .status-btn[data-status="na"].active { border-color: #85929a; color: #56636b; background: #e9eef0; }
+    [data-theme="dark"] .status-btn[data-status="ok"].active { color: #a5efc2; background: #203b2c; }
+    [data-theme="dark"] .status-btn[data-status="repair"].active { color: #ffd584; background: #45351c; }
+    [data-theme="dark"] .status-btn[data-status="na"].active { color: #c6d0d5; background: #303b40; }
+    .item-note { display: none; margin: 9px 0 0 0; }
+    .item-note.show { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 7px; }
+    .item-note input { min-width: 0; width: 100%; min-height: 42px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 12px; }
+    .item-note input::placeholder { color: var(--muted); opacity: .8; }
+    .special { border-color: color-mix(in srgb, #d59732 45%, var(--line)); }
+    .special summary .cat-icon { background: var(--warn-soft); }
+    .special .cat-meta { color: var(--warn); }
+    .report { padding: 16px; margin-top: 14px; }
+    .report-box { padding: 12px; border-radius: 13px; background: var(--surface-soft); margin: 12px 0; }
+    .report-box h3 { margin: 0 0 7px; font-size: 14px; }
+    .report-empty { margin: 0; color: var(--muted); font-size: 13px; }
+    .report-list { margin: 0; padding-left: 20px; font-size: 13px; }
+    .report-list li { margin: 5px 0; }
+    .report-cost { color: var(--bad); font-weight: 800; white-space: nowrap; }
+    .total-row { display: flex; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--line); font-weight: 800; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .actions .btn { font-size: 12px; }
+    .actions .primary { grid-column: 1 / -1; }
+    .saved { margin-top: 14px; padding: 15px 16px; }
+    .history-list { display: grid; gap: 8px; }
+    .history-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+    .history-card strong { display: block; font-size: 13px; }
+    .history-card small { display: block; color: var(--muted); font-size: 11px; }
+    .history-actions { display: flex; gap: 5px; }
+    .history-actions button { min-height: 38px; padding: 5px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; }
+    .history-actions .delete { color: var(--bad); }
+    .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 4; width: max-content; max-width: calc(100% - 30px); padding: 11px 15px; border-radius: 12px; color: white; background: #183c2b; box-shadow: var(--shadow); font-size: 13px; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .footnote { margin: 14px 3px 0; color: var(--muted); font-size: 11px; text-align: center; }
+    @media (min-width: 720px) {
+      .wrap { padding: 24px 24px 60px; }
+      .filters { padding: 20px; }
+      .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+      .field.wide { grid-column: auto; }
+      .checklist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .checklist-grid .special { grid-column: 1 / -1; }
+      .report { padding: 20px; }
+      .actions { display: flex; flex-wrap: wrap; }
+      .actions .primary { margin-left: auto; }
+      .actions .btn { font-size: 13px; }
+    }
+    @media (max-width: 410px) {
+      .status-group { gap: 4px; }
+      .status-btn { min-width: 36px; padding: 5px 7px; font-size: 10px; }
+      .item-top { display: block; }
+      .item-title { padding: 0 0 8px; }
+      .item-note.show { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✓</div>
+        <div><h1>เช็กก่อนซื้อ</h1><p>เช็กลิสต์ตรวจรถมือสอง · ดูให้ครบ คุยราคาได้มั่นใจ</p></div>
+      </div>
+      <button id="themeToggle" class="icon-button" type="button" aria-label="สลับโหมดสี" title="สลับโหมดสี">🌙</button>
+    </header>
+
+    <section class="panel filters" aria-labelledby="carInfoTitle">
+      <div class="section-heading">
+        <h2 id="carInfoTitle">🚘 ข้อมูลรถและตัวกรอง</h2>
+        <p class="hint">บันทึกอัตโนมัติ</p>
+      </div>
+      <div class="form-grid">
+        <div class="field wide"><label for="carName">ยี่ห้อ / รุ่น</label><input id="carName" data-car-field="name" placeholder="เช่น Honda Civic 1.5 Turbo"></div>
+        <div class="field"><label for="carYear">ปีจดทะเบียน</label><input id="carYear" data-car-field="year" type="number" inputmode="numeric" placeholder="เช่น 2021"></div>
+        <div class="field"><label for="carMileage">เลขไมล์หน้าปัด</label><div class="money-wrap"><input id="carMileage" data-car-field="mileage" type="number" inputmode="numeric" placeholder="เช่น 68000"><span class="unit">กม.</span></div></div>
+        <div class="field"><label for="carPrice">ราคาเสนอขาย</label><div class="money-wrap"><input id="carPrice" data-car-field="price" type="number" inputmode="numeric" placeholder="เช่น 650000"><span class="unit">บาท</span></div></div>
+        <div class="field"><label for="vehicleType">ประเภทรถ</label><select id="vehicleType" data-car-field="vehicle"><option value="all">เลือกประเภทรถ</option><option value="sedan">รถเก๋ง / Hatchback / Eco Car</option><option value="pickup">รถกระบะ</option><option value="suv">SUV / PPV / MPV</option></select></div>
+        <div class="field"><label for="powertrain">ระบบขับเคลื่อน / เชื้อเพลิง</label><select id="powertrain" data-car-field="power"><option value="combustion">เครื่องยนต์เบนซิน / ดีเซล</option><option value="hybrid">รถไฮบริด HEV / PHEV</option><option value="ev">รถไฟฟ้า 100% EV</option></select></div>
+        <div class="field"><label for="ageGroup">ช่วงอายุรถ</label><select id="ageGroup" data-car-field="age"><option value="new">รถใหม่ / อายุไม่เกิน 5 ปี</option><option value="mid">อายุ 5 - 10 ปี</option><option value="old">อายุมากกว่า 10 ปี</option></select></div>
+        <div class="field"><label for="modelGroup">จุดตรวจเฉพาะรุ่น</label><select id="modelGroup" data-car-field="model"><option value="general">ทั่วไป</option><option value="honda">Honda — City / Civic / Jazz / HR-V</option><option value="toyota">Toyota — Yaris / Ativ / Vios / Altis / Cross</option><option value="isuzu">Isuzu D-Max / MU-X</option><option value="ford">Ford Ranger / Everest</option><option value="mpv">MPV 7 ที่นั่ง — Xpander / Veloz ฯลฯ</option><option value="chinaev">EV จีน — BYD / MG / Neta</option></select></div>
+      </div>
+    </section>
+
+    <section class="panel progress-panel" aria-live="polite">
+      <div class="progress-line"><strong>ความคืบหน้าการตรวจ</strong><span id="progressText">0 จาก 0 รายการ · 0%</span></div>
+      <div class="track" role="progressbar" aria-label="ความคืบหน้าการตรวจ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progressBar"></i></div>
+    </section>
+
+    <section id="checklist" class="checklist-grid" aria-label="รายการตรวจรถ"></section>
+
+    <section class="panel report" aria-labelledby="reportTitle">
+      <div class="section-heading"><h2 id="reportTitle">🧾 สรุปผลเพื่อช่วยต่อรอง</h2><span class="hint" id="repairCount">พบจุดสังเกต 0 รายการ</span></div>
+      <div class="report-box" id="reportBox"></div>
+      <div class="actions">
+        <button id="saveCar" class="btn primary" type="button">💾 บันทึกประวัติคันนี้</button>
+        <button id="copyReport" class="btn" type="button">📋 คัดลอกสรุปเป็นข้อความ</button>
+        <button id="resetCar" class="btn danger" type="button">เริ่มตรวจคันใหม่</button>
+      </div>
+    </section>
+
+    <section class="panel saved">
+      <div class="section-heading"><h2>🗂️ ประวัติรถที่บันทึกไว้</h2><span class="hint" id="historyCount">0 คัน</span></div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+    <p class="footnote">ผลตรวจนี้เป็นข้อมูลเบื้องต้น ควรให้ช่างผู้เชี่ยวชาญตรวจยืนยันก่อนซื้อหรือวางมัดจำ</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "used-car-inspection-th-v1";
+      const STATUS = { ok: "ปกติ / ผ่าน", repair: "พบจุดสังเกต", na: "ไม่เกี่ยวข้อง" };
+      const categories = [
+        { id: "body", title: "ภายนอกและโครงสร้างตัวถัง", icon: "🚗", items: [
+          ["spot-weld", "เม็ดอาร์ค (Spot Weld) ตามขอบประตู ฝาท้าย และเสา A-B-C"],
+          ["bolts", "หัวน็อตฝากระโปรงหน้า-หลัง ประตู และแก้มข้าง มีรอยไขหรือทำสีทับหรือไม่"],
+          ["seam", "ตะเข็บซิลิโคนขอบประตูและฝากระโปรง นิ่ม ไม่แข็งกระด้าง"],
+          ["front-beam", "คานหน้า หม้อน้ำ แผงแอร์ และสติกเกอร์โรงงานตามจุดต่าง ๆ"],
+          ["glass", "รหัสกระจกทุกบาน เป็นยี่ห้อและปีใกล้เคียงกัน"],
+          ["gaps", "ระยะห่างช่องไฟระหว่างชิ้นส่วนตัวถังเท่ากันซ้าย-ขวา"]
+        ]},
+        { id: "wheels", title: "ล้อ ยาง และช่วงล่าง", icon: "🛞", items: [
+          ["tires", "สัปดาห์และปีผลิตยางทั้ง 4 เส้น และดูการสึกหรอผิดปกติ"],
+          ["brakes", "ผ้าเบรกและจานเบรก มีร่องลึกหรือสึกมากหรือไม่"],
+          ["underbody", "ใต้ท้องรถ: รอยครูดกระแทก น้ำมันหยด ยางหุ้มเพลาขับฉีก หรือสนิม"]
+        ]},
+        { id: "engine", title: "ห้องเครื่องยนต์", subtitle: "ตรวจตอนเครื่องเย็นก่อนสตาร์ท", icon: "🔧", items: [
+          ["engine-oil", "ระดับและสีของน้ำมันเครื่อง เปิดฝาเติมดูคราบโคลนหรือคราบขาวคล้ายนมข้น"],
+          ["trans-oil", "น้ำมันเกียร์และรอยรั่วซึม (ตรวจตามวิธีของรถรุ่นนั้น)"],
+          ["coolant", "น้ำในหม้อพักและหม้อน้ำ ไม่มีคราบน้ำมันลอยหรือสนิมขุ่น"],
+          ["belts", "สภาพสายพาน ท่อยางต่าง ๆ และขั้วแบตเตอรี่"],
+          ["exhaust-smoke", "ควันท่อไอเสียขณะสตาร์ทและเร่งเครื่อง สีและปริมาณผิดปกติหรือไม่"],
+          ["blowby", "ไอน้ำมันพุ่งจากก้านวัดหรือฝาเติมตอนติดเครื่อง", ["vehicle", "pickup"], ["power", "combustion"]]
+        ]},
+        { id: "cabin", title: "ห้องโดยสารและระบบไฟฟ้า", subtitle: "ตรวจคราบน้ำหรือร่องรอยรถจมน้ำ", icon: "🪑", items: [
+          ["seatbelt", "ดึงสายเข็มขัดนิรภัยจนสุด ดูคราบโคลน เชื้อรา หรือรอยเปลี่ยนใหม่"],
+          ["flood", "กลิ่นอับชื้น ใต้พรมและใต้เบาะ ดูสนิมที่โครงและรางเบาะ"],
+          ["aircon", "ระบบแอร์: ความเย็น เสียงคอมเพรสเซอร์ และลมออกครบทุกช่อง"],
+          ["electric", "ปุ่มกด หน้าจอกลาง กล้องหลัง กระจกไฟฟ้า พับกระจก และเซ็นทรัลล็อก"],
+          ["dash-lights", "ไฟหน้าปัดเมื่อบิดกุญแจ ON ติดครบและดับลงหลังสตาร์ท"]
+        ]},
+        { id: "drive", title: "การทดลองขับ", icon: "🛣️", items: [
+          ["start", "การสตาร์ทเครื่องยนต์ ติดง่ายและไม่มีเสียงดังผิดปกติ"],
+          ["idle", "รอบเดินเบานิ่ง ไม่สั่นผิดปกติ"],
+          ["shift", "การเปลี่ยนเกียร์นุ่มนวล ไม่กระตุกหรือรอรอบ"],
+          ["steering", "ศูนย์ล้อและพวงมาลัย รถวิ่งตรงและพวงมาลัยไม่สั่น"],
+          ["brake-test", "เบรกแล้วรถไม่ดึงข้าง ไม่มีเสียงเหล็กสีกัน"],
+          ["rough-road", "ขับผ่านทางขรุขระหรือลูกระนาด ฟังเสียงช่วงล่าง"]
+        ]},
+        { id: "docs", title: "เอกสารและประวัติรถ", subtitle: "สำคัญมาก · ตรวจให้ตรงทุกตัวอักษร", icon: "📄", items: [
+          ["book", "เล่มทะเบียนตัวจริง ตรวจรายการจดทะเบียนและลำดับผู้ครอบครอง"],
+          ["vin", "เลขตัวถังและเลขเครื่องตรงกับเล่ม ไม่มีรอยขูดหรือตอกใหม่"],
+          ["pages", "หน้า 16 และ 18 ของเล่มทะเบียน: ประวัติเปลี่ยนสี เปลี่ยนเครื่อง ติดแก๊ส หรือแจ้งชำรุด/สูญหาย"],
+          ["tax", "ภาษีประจำปีและ พ.ร.บ. ยังไม่ขาดต่อ"],
+          ["keys", "กุญแจสำรองครบ 2 ดอก พร้อมสมุดคู่มือหรือ Book Service"]
+        ]}
+      ];
+      const specific = {
+        honda: ["เสียงแร็คพวงมาลัยดังเวลาเลี้ยวสุด", "เกียร์ CVT หอนหรือกระตุกตอนออกตัว", "สนิมตามซุ้มล้อและขอบยางประตู", "ปุ่ม Push Start และระบบล็อกประตูไฟฟ้า"],
+        toyota: ["เสียงยอยพวงมาลัยกุกกักเวลาหักเลี้ยว", "รอบเดินเบาสั่นจากลิ้นปีกผีเสื้อสกปรก", "โช้คอัพหลังรั่วซึม", "พลาสติกภายในกรอบแตก"],
+        isuzu: ["การกินยางหน้าไม่เท่ากันและศูนย์ล้อ", "รอยรั่วซีลหน้าเครื่องหรืออ่างน้ำมันเครื่อง", "ระบบเทอร์โบและอินเตอร์คูลเลอร์มีคราบน้ำมันเยิ้ม", "เครื่องยนต์สั่นเมื่อจอดติดไฟแดง"],
+        ford: ["เกียร์ 6 หรือ 10 สปีด เปลี่ยนนุ่ม ไม่กระตุกแรง", "คราบน้ำมันรั่วที่ท่ออินเตอร์คูลเลอร์", "ระบบไฟฟ้าและหน้าจอกลาง", "กลไกปรับเบาะและอุปกรณ์ภายในห้องโดยสาร"],
+        mpv: ["กำลังเครื่องยนต์เมื่อบรรทุกหนักหรือขึ้นทางชัน", "แอร์ราวบนหลังคา ลมแรงและเย็นทั่วถึง", "ช่วงล่างหลัง โช้คและบูชคานบิด ไม่ล้าหรือมีเสียงดัง"],
+        chinaev: ["ประวัติการเคลมประกันหรือแบตเตอรี่", "รอยครูดใต้ท้องบริเวณแผ่นกันกระแทกแบตเตอรี่", "แอปเชื่อมต่อรถใช้งานได้และโอนสิทธิ์เจ้าของได้"]
+      };
+      const conditional = [
+        { id: "car-extra", title: "รายการเฉพาะประเภทรถ", icon: "🚙", when: (d) => d.vehicle === "sedan" || d.vehicle === "pickup" || d.vehicle === "suv", items: (d) => {
+          if (d.vehicle === "sedan") return [["trunk-shock", "โช้คฝาท้ายทำงานปกติและพยุงฝาท้ายได้"], ["spare-tire", "ยางอะไหล่และอุปกรณ์อยู่ครบในหลุมท้ายรถ"], ["independent-suspension", "ระบบช่วงล่างอิสระ ไม่มีเสียงหรือระยะหลวม"]];
+          if (d.vehicle === "pickup") return [["chassis", "คัสซี: รอยคด สนิม และเลขคัสซี"], ["leaf-spring", "แหนบและโช้คหลัง ไม่มีรอยแตก รั่ว หรือทรุด"], ["bed", "พื้นกระบะ / แม็กลายเนอร์ เปิดดูรอยผุและรอยเจาะ"], ["cab-mount", "จุดยึดหัวเก๋งกับกระบะ ไม่มีรอยขยับหรือซ่อมผิดปกติ"]];
+          return [["rear-air", "แอร์แถว 2 และแถว 3 / ตู้แอร์หลัง เย็นและทำงานครบ"], ["fold-seats", "กลไกพับเบาะทุกแถวใช้งานและล็อกได้"], ["power-door", "ประตูสไลด์ไฟฟ้าหรือฝาท้ายไฟฟ้า (ถ้ามี) ทำงานครบ"]];
+        }},
+        { id: "age-extra", title: "รายการตามช่วงอายุรถ", icon: "⏳", when: (d) => ["new", "mid", "old"].includes(d.age), items: (d) => {
+          if (d.age === "new") return [["service-book", "ประวัติเข้าศูนย์และสมุด Book Service ต่อเนื่อง"], ["warranty", "ตรวจสอบวารันตีที่ยังเหลือและเงื่อนไขการโอน"], ["light-collision", "ร่องรอยเฉี่ยวชนเบาและการซ่อมสี"], ["original-tires", "ยางเดิมติดรถตรงปีผลิตหรือไม่"]];
+          if (d.age === "mid") return [["engine-mount", "ยางแท่นเครื่องเสื่อม ฉีก หรือเครื่องสั่น"], ["belt-age", "สายพานและอุปกรณ์ตามระยะบำรุงรักษา"], ["shock-age", "โช้คอัพรั่วหรือเสื่อม"], ["rack-age", "แร็คพวงมาลัยและยางหุ้มแร็ค"], ["compressor", "คอมแอร์ทำงานและไม่มีเสียงผิดปกติ"], ["seals", "รอยรั่วซึมตามซีลต่าง ๆ"]];
+          return [["rust", "สนิมตัวถัง ซุ้มล้อ และพื้นใต้พรม"], ["wiring", "ระบบสายไฟกรอบ มีรอยตัดต่อหรือไม่"], ["overheat", "ความร้อนสะสมเมื่อรถติดและพัดลมระบายความร้อนทำงาน"], ["loose-suspension", "ช่วงล่างหลวมคลอนทั้งระบบ"]];
+        }},
+        { id: "power-extra", title: "ระบบขับเคลื่อนและพลังงาน", icon: "⚡", when: (d) => d.power === "hybrid" || d.power === "ev", items: (d) => d.power === "hybrid" ? [["hybrid-cooling", "ช่องลมหรือพัดลมระบายความร้อนแบตเตอรี่ไฮบริดสะอาดและทำงาน"], ["hybrid-battery", "ประวัติการตรวจหรือเปลี่ยนแบตเตอรี่ไฮบริด"], ["regen-display", "หน้าจอแสดงผลระบบชาร์จไฟกลับทำงานปกติ"]] : [["soh", "สุขภาพแบตเตอรี่ (SOH) หรือรายงานวินิจฉัยจากศูนย์"], ["charge-port", "พอร์ตชาร์จ AC / DC ฝาปิดและล็อกใช้งานได้"], ["battery-undertray", "แผ่นปิดใต้ท้องรถและบริเวณแบตเตอรี่ไม่มีรอยกระแทก"], ["ev-tires", "ยางเฉพาะทางสำหรับรถ EV สภาพดีและสึกสม่ำเสมอ"]]},
+        { id: "ev-body", title: "รายการพลังงานสำหรับรถไฟฟ้า", icon: "🔋", when: (d) => d.power === "ev", items: () => [["ev-range", "ทดลองระบบขับเคลื่อนและตรวจระยะทางคงเหลือผิดปกติหรือไม่"]]}
+      ];
+      const data = loadData();
+      const checklistEl = document.getElementById("checklist");
+      let toastTimer;
+      let saveTimer;
+
+      function loadData() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return { car: { name: "", year: "", mileage: "", price: "", vehicle: "all", power: "combustion", age: "new", model: "general", ...(parsed.car || {}) }, checks: parsed.checks || {}, history: Array.isArray(parsed.history) ? parsed.history : [], theme: parsed.theme === "dark" ? "dark" : "light" };
+        } catch (error) {
+          console.error("อ่านข้อมูลที่บันทึกไว้ไม่สำเร็จ", error);
+          return { car: { name: "", year: "", mileage: "", price: "", vehicle: "all", power: "combustion", age: "new", model: "general" }, checks: {}, history: [], theme: "light" };
+        }
+      }
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+        catch (error) { console.error("บันทึกข้อมูลไม่สำเร็จ", error); showToast("บันทึกไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม"); }
+      }
+      function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(persist, 120); }
+      function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+      function money(value) { return Number(value) > 0 ? `${Number(value).toLocaleString("th-TH")} บาท` : "ไม่ระบุ"; }
+      function getAllItems() {
+        const result = [];
+        if (data.car.model !== "general" && specific[data.car.model]) {
+          specific[data.car.model].forEach((title, i) => result.push({ id: `specific-${data.car.model}-${i}`, title, category: "จุดอ่อนเฉพาะรุ่นที่ต้องระวัง" }));
+        }
+        for (const cat of categories) {
+          for (const item of cat.items) {
+            if (item[2] && !matches(data.car, item[2])) continue;
+            if (item[3] && !matches(data.car, item[3])) continue;
+            if (data.car.power === "ev" && ["engine-oil", "trans-oil", "exhaust-smoke", "blowby"].includes(item[0])) continue;
+            result.push({ id: item[0], title: item[1], category: cat.title, icon: cat.icon });
+          }
+        }
+        for (const section of conditional) {
+          if (!section.when(data.car)) continue;
+          for (const item of section.items(data.car)) result.push({ id: item[0], title: item[1], category: section.title, icon: section.icon });
+        }
+        return result;
+      }
+      function matches(car, rule) {
+        if (typeof rule[0] === "string") return car[rule[0]] === rule[1];
+        return rule.some(([key, value]) => car[key] === value);
+      }
+      function getRenderedCategories() {
+        const result = [];
+        if (data.car.model !== "general" && specific[data.car.model]) {
+          const labels = { honda: "Honda", toyota: "Toyota", isuzu: "Isuzu D-Max / MU-X", ford: "Ford Ranger / Everest", mpv: "MPV 7 ที่นั่ง", chinaev: "รถ EV จีนยอดนิยม" };
+          result.push({ id: "specific", title: "จุดอ่อนเฉพาะรุ่นที่ต้องระวัง", subtitle: labels[data.car.model], icon: "⚠️", special: true, items: specific[data.car.model].map((title, i) => [`specific-${data.car.model}-${i}`, title]) });
+        }
+        for (const cat of categories) {
+          let items = cat.items.filter(item => (!item[2] || matches(data.car, item[2])) && (!item[3] || matches(data.car, item[3])));
+          if (cat.id === "engine" && data.car.power === "ev") items = items.filter(item => !["engine-oil", "trans-oil", "exhaust-smoke", "blowby"].includes(item[0]));
+          if (items.length) result.push({ ...cat, items });
+        }
+        for (const section of conditional) {
+          if (section.when(data.car)) result.push({ id: section.id, title: section.title, icon: section.icon, items: section.items(data.car) });
+        }
+        return result;
+      }
+      function render() {
+        const openCategories = new Set([...checklistEl.querySelectorAll("details[open]")].map(node => node.dataset.category));
+        const groups = getRenderedCategories();
+        checklistEl.innerHTML = groups.map((group, groupIndex) => {
+          const completed = group.items.filter(item => data.checks[item[0]]?.status).length;
+          const itemMarkup = group.items.map(([id, title]) => {
+            const state = data.checks[id] || {};
+            const statusMarkup = Object.entries(STATUS).map(([key, label]) => `<button type="button" class="status-btn${state.status === key ? " active" : ""}" data-status="${key}" aria-pressed="${state.status === key}" aria-label="${escapeHtml(label)}">${key === "ok" ? "✓ ผ่าน" : key === "repair" ? "⚠ ซ่อม" : "— ไม่เกี่ยว"}</button>`).join("");
+            return `<div class="item" data-item="${escapeHtml(id)}"><div class="item-top"><div class="item-title">${escapeHtml(title)}</div><div class="status-group">${statusMarkup}</div></div><div class="item-note${state.status === "repair" ? " show" : ""}"><input type="text" data-note="${escapeHtml(id)}" aria-label="โน้ต ${escapeHtml(title)}" placeholder="โน้ต / รายละเอียด" value="${escapeHtml(state.note || "")}"><input type="number" min="0" inputmode="numeric" data-cost="${escapeHtml(id)}" aria-label="ค่าซ่อมโดยประมาณ ${escapeHtml(title)}" placeholder="ค่าซ่อม (บาท)" value="${state.cost || ""}"></div></div>`;
+          }).join("");
+          const isOpen = openCategories.has(group.id) || (!openCategories.size && (group.special || groupIndex < 2));
+          return `<details class="panel category${group.special ? " special" : ""}" data-category="${escapeHtml(group.id)}" ${isOpen ? "open" : ""}><summary><span class="cat-icon" aria-hidden="true">${group.icon}</span><span class="cat-title"><strong>${escapeHtml(group.title)}</strong><span class="cat-meta">${escapeHtml(group.subtitle || "ตรวจทีละจุด แล้วเลือกสถานะ")}</span></span><span class="cat-count">${completed}/${group.items.length}</span></summary><div class="item-list">${itemMarkup}</div></details>`;
+        }).join("");
+        renderProgress();
+        renderReport();
+      }
+      function renderProgress() {
+        const items = getAllItems();
+        const done = items.filter(item => data.checks[item.id]?.status).length;
+        const percent = items.length ? Math.round(done / items.length * 100) : 0;
+        document.getElementById("progressText").textContent = `${done} จาก ${items.length} รายการ · ${percent}%`;
+        document.getElementById("progressBar").style.width = `${percent}%`;
+        document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(percent));
+      }
+      function getRepairs() {
+        const current = new Map(getAllItems().map(item => [item.id, item]));
+        return Object.entries(data.checks).filter(([id, state]) => state.status === "repair" && current.has(id)).map(([id, state]) => ({ ...current.get(id), ...state }));
+      }
+      function renderReport() {
+        const repairs = getRepairs();
+        const total = repairs.reduce((sum, item) => sum + (Number(item.cost) || 0), 0);
+        document.getElementById("repairCount").textContent = `พบจุดสังเกต ${repairs.length} รายการ`;
+        const box = document.getElementById("reportBox");
+        if (!repairs.length) {
+          box.innerHTML = '<p class="report-empty">ยังไม่มีรายการที่ระบุว่า “พบจุดสังเกต” เลือกสถานะซ่อมในรายการตรวจเพื่อสร้างสรุป</p>';
+          return;
+        }
+        box.innerHTML = `<h3>รายการที่ควรตรวจสอบ / ใช้ประกอบการต่อรอง</h3><ul class="report-list">${repairs.map(item => `<li>${escapeHtml(item.title)}${item.note ? ` — ${escapeHtml(item.note)}` : ""}${Number(item.cost) > 0 ? ` <span class="report-cost">${money(item.cost)}</span>` : ""}</li>`).join("")}</ul><div class="total-row"><span>ค่าซ่อมโดยประมาณรวม</span><span>${money(total)}</span></div>`;
+      }
+      function reportText() {
+        const repairs = getRepairs();
+        const heading = `สรุปตรวจรถมือสอง${data.car.name ? `: ${data.car.name}` : ""}`;
+        const details = [`ปีจดทะเบียน: ${data.car.year || "-"}`, `เลขไมล์: ${data.car.mileage ? `${Number(data.car.mileage).toLocaleString("th-TH")} กม.` : "-"}`, `ราคาเสนอขาย: ${money(data.car.price)}`];
+        const lines = repairs.length ? repairs.map((item, i) => `${i + 1}. ${item.title}${item.note ? ` — ${item.note}` : ""}${Number(item.cost) > 0 ? ` (ค่าซ่อม ${money(item.cost)})` : ""}`) : ["ยังไม่พบรายการที่ระบุว่าต้องซ่อม"];
+        return [heading, ...details, "", "จุดสังเกต / รายการซ่อม:", ...lines, "", `ค่าซ่อมโดยประมาณรวม: ${money(repairs.reduce((sum, item) => sum + (Number(item.cost) || 0), 0))}`, "หมายเหตุ: ควรให้ช่างตรวจยืนยันก่อนตัดสินใจซื้อ"].join("\n");
+      }
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+      }
+      function renderHistory() {
+        const list = document.getElementById("historyList");
+        document.getElementById("historyCount").textContent = `${data.history.length} คัน`;
+        if (!data.history.length) { list.innerHTML = '<p class="hint">ยังไม่มีประวัติที่บันทึกไว้</p>'; return; }
+        list.innerHTML = data.history.slice().reverse().map(entry => `<div class="history-card"><div><strong>${escapeHtml(entry.car.name || "รถไม่ระบุรุ่น")}</strong><small>${escapeHtml(entry.car.year || "ไม่ระบุปี")} · ${escapeHtml(entry.car.mileage ? `${Number(entry.car.mileage).toLocaleString("th-TH")} กม.` : "ไม่ระบุไมล์")} · บันทึก ${escapeHtml(entry.date)}</small></div><div class="history-actions"><button type="button" data-load-history="${escapeHtml(entry.id)}">เปิดดู</button><button type="button" class="delete" data-delete-history="${escapeHtml(entry.id)}" aria-label="ลบประวัติ">ลบ</button></div></div>`).join("");
+      }
+      function setFormValues() {
+        document.querySelectorAll("[data-car-field]").forEach(input => { input.value = data.car[input.dataset.carField] ?? ""; });
+        document.documentElement.dataset.theme = data.theme;
+        document.getElementById("themeToggle").textContent = data.theme === "dark" ? "☀️" : "🌙";
+        document.querySelector('meta[name="theme-color"]').content = data.theme === "dark" ? "#111915" : "#f5f7f4";
+      }
+      document.querySelectorAll("[data-car-field]").forEach(input => input.addEventListener("input", () => {
+        data.car[input.dataset.carField] = input.value;
+        scheduleSave();
+        if (["vehicle", "power", "age", "model"].includes(input.dataset.carField)) render();
+      }));
+      checklistEl.addEventListener("click", event => {
+        const button = event.target.closest("[data-status]");
+        if (!button) return;
+        const itemEl = button.closest("[data-item]");
+        const id = itemEl.dataset.item;
+        const state = data.checks[id] || {};
+        state.status = state.status === button.dataset.status ? "" : button.dataset.status;
+        data.checks[id] = state;
+        scheduleSave();
+        render();
+        const note = checklistEl.querySelector(`[data-item="${CSS.escape(id)}"] .item-note`);
+        if (note && state.status === "repair") note.querySelector("input").focus({ preventScroll: true });
+      });
+      checklistEl.addEventListener("input", event => {
+        const input = event.target.closest("[data-note], [data-cost]");
+        if (!input) return;
+        const id = input.dataset.note || input.dataset.cost;
+        data.checks[id] = data.checks[id] || {};
+        if (input.dataset.note) data.checks[id].note = input.value;
+        else data.checks[id].cost = input.value;
+        scheduleSave();
+        renderReport();
+      });
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        data.theme = data.theme === "dark" ? "light" : "dark";
+        setFormValues(); persist();
+      });
+      document.getElementById("copyReport").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(reportText());
+          showToast("คัดลอกสรุปแล้ว พร้อมส่งต่อ");
+        } catch (error) {
+          console.error("คัดลอกข้อความไม่สำเร็จ", error);
+          showToast("คัดลอกไม่สำเร็จ กรุณาเปิดผ่าน HTTPS หรือ localhost");
+        }
+      });
+      document.getElementById("saveCar").addEventListener("click", () => {
+        const id = globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        data.history.push({ id, car: { ...data.car }, checks: JSON.parse(JSON.stringify(data.checks)), date: new Date().toLocaleDateString("th-TH") });
+        persist(); renderHistory(); showToast("บันทึกประวัติรถคันนี้แล้ว");
+      });
+      document.getElementById("resetCar").addEventListener("click", () => {
+        if (!confirm("เริ่มตรวจรถคันใหม่หรือไม่? ข้อมูลที่ยังไม่ได้บันทึกเป็นประวัติจะถูกล้าง")) return;
+        data.car = { name: "", year: "", mileage: "", price: "", vehicle: "all", power: "combustion", age: "new", model: "general" };
+        data.checks = {};
+        setFormValues(); persist(); render(); showToast("เริ่มข้อมูลรถคันใหม่แล้ว");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("historyList").addEventListener("click", event => {
+        const loadButton = event.target.closest("[data-load-history]");
+        const deleteButton = event.target.closest("[data-delete-history]");
+        if (loadButton) {
+          const entry = data.history.find(item => item.id === loadButton.dataset.loadHistory);
+          if (!entry) return;
+          data.car = { ...entry.car }; data.checks = JSON.parse(JSON.stringify(entry.checks || {}));
+          setFormValues(); persist(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); showToast("เปิดข้อมูลรถที่บันทึกไว้แล้ว");
+        } else if (deleteButton) {
+          data.history = data.history.filter(item => item.id !== deleteButton.dataset.deleteHistory);
+          persist(); renderHistory(); showToast("ลบประวัติแล้ว");
+        }
+      });
+      setFormValues();
+      render();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
